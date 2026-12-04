@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "KidsPlay — ABC, 123, Sa Re Ga Ma & Piano for Toddlers",
-  description: "A free play-and-learn app for toddlers: alphabet with words, counting, sargam notes, and a colorful piano.",
+  title: "KidsPlay — Free Learning Games for Ages 3–6",
+  description: "A free preschool learning app: a guided learning path, talking letters, counting, shapes & colors, memory, music, and drawing — with a parent dashboard. No ads, no purchases.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
