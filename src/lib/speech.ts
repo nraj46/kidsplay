@@ -1,8 +1,54 @@
-/** Voice narration + cheerful tones (Web Speech API + WebAudio). */
+/** Voice narration + cheerful tones (recorded clips first, Web Speech API fallback, WebAudio tones). */
+
+import { CLIPS } from "./clips";
+
+const DIGIT_WORDS: Record<string, string> = {
+  "0": "zero", "1": "one", "2": "two", "3": "three", "4": "four",
+  "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "nine",
+};
+
+/** Normalize a spoken line to a clip key: lowercase, digits -> words, no punctuation. */
+export function normalizeSpeech(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/\b10\b/g, " ten ")
+    .replace(/[0-9]/g, (d) => ` ${DIGIT_WORDS[d]} `)
+    .replace(/[^a-z\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+let clipAudio: HTMLAudioElement | null = null;
+
+/** Play the recorded narrator clip for this line, if one exists. Returns true when a clip played. */
+function playClip(text: string): boolean {
+  try {
+    if (typeof window === "undefined") return false;
+    const src = CLIPS[normalizeSpeech(text)];
+    if (!src) return false;
+    if (!clipAudio) clipAudio = new Audio();
+    clipAudio.pause();
+    clipAudio.src = src;
+    clipAudio.currentTime = 0;
+    void clipAudio.play().catch(() => undefined);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export function speak(text: string, rate = 0.95) {
+  if (playClip(text)) {
+    try {
+      window.speechSynthesis?.cancel();
+    } catch {
+      /* ignore */
+    }
+    return;
+  }
   try {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    clipAudio?.pause();
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.rate = rate;
